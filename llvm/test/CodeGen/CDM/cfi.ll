@@ -107,6 +107,13 @@ define void @large_frame_scratch_only() noinline optnone {
 ; FRAME: DW_CFA_def_cfa_offset: +20
 ; FRAME: DW_CFA_def_cfa_offset: +2
 
+; The second return path must start with the body frame rules restored.
+; FRAME: FDE cie={{.*}} pc=[[#%x, RETURNS:]]...
+; FRAME: 0x[[#%x, RETURNS + 20]]: CFA=SP+2: PC=[CFA-2]
+; FRAME-NEXT: 0x[[#%x, RETURNS + 22]]: CFA=FP+4: FP=[CFA-4], PC=[CFA-2]
+; FRAME-NEXT: 0x[[#%x, RETURNS + 26]]: CFA=SP+4: FP=[CFA-4], PC=[CFA-2]
+; FRAME-NEXT: 0x[[#%x, RETURNS + 28]]: CFA=SP+2: PC=[CFA-2]
+
 ; The decoded rows must switch to the temporary slot and back to the original.
 ; FRAME: DW_CFA_offset: R6 -6
 ; FRAME: DW_CFA_def_cfa_register: FP

@@ -116,8 +116,9 @@ void CDMFrameLowering::emitPrologue(MachineFunction &MF,
     Register Reg = MBBI->getOperand(0).getReg();
 
     // The temporary spill below still needs the incoming R6 value.
-    if (NeedsScratchR6 && Reg == CDM::R6)
+    if (NeedsScratchR6 && Reg == CDM::R6) {
       MBBI->getOperand(0).setIsKill(false);
+    }
     unsigned DwarfReg = STI.getRegisterInfo()->getDwarfRegNum(Reg, true);
 
     ++MBBI;
@@ -147,10 +148,12 @@ void CDMFrameLowering::emitPrologue(MachineFunction &MF,
 
   if (NeedsScratchR6) {
     // Preserve the incoming R6 value even when the body does not use it.
-    if (!MF.getRegInfo().isLiveIn(CDM::R6))
+    if (!MF.getRegInfo().isLiveIn(CDM::R6)) {
       MF.getRegInfo().addLiveIn(CDM::R6);
-    if (!MBB.isLiveIn(CDM::R6))
+    }
+    if (!MBB.isLiveIn(CDM::R6)) {
       MBB.addLiveIn(CDM::R6);
+    }
 
     // Temporarily use R6 to allocate a large frame.
     unsigned DwarfR6 = STI.getRegisterInfo()->getDwarfRegNum(CDM::R6, true);

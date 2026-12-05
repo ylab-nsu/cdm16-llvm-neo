@@ -117,14 +117,16 @@ void CDMInstrInfo::adjustStackPtr(int64_t Amount, MachineBasicBlock &MBB,
                                   MachineBasicBlock::iterator I,
                                   const DebugLoc &DL, int64_t *CFAOffset,
                                   MachineInstr::MIFlag Flag) const {
-  if (Amount == 0)
+  if (Amount == 0) {
     return;
+  }
 
   auto EmitAdjustment = [&](int64_t Step) {
     BuildMI(MBB, I, DL, get(CDM::ADDSPImm9)).addImm(Step).setMIFlag(Flag);
 
-    if (!CFAOffset)
+    if (!CFAOffset) {
       return;
+    }
 
     *CFAOffset -= Step;
 
@@ -140,8 +142,9 @@ void CDMInstrInfo::adjustStackPtr(int64_t Amount, MachineBasicBlock &MBB,
   const int64_t ImmLimit = Amount < 0 ? -1024 : 1022;
   int64_t Rest = Amount;
 
-  for (; Rest < -1024 || Rest >= 1024; Rest -= ImmLimit)
+  for (; Rest < -1024 || Rest >= 1024; Rest -= ImmLimit) {
     EmitAdjustment(ImmLimit);
+  }
 
   EmitAdjustment(Rest);
 }

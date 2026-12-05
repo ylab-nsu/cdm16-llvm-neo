@@ -276,8 +276,9 @@ Register CDMRegisterInfo::huntRegister(MachineBasicBlock &MBB,
   }
 
   for (Register Reg : GPR) {
-    if (LiveInMI.contains(Reg))
+    if (LiveInMI.contains(Reg)) {
       continue;
+    }
 
     const auto *InstrInfo = MF.getSubtarget().getInstrInfo();
     const auto *RegInfo = MF.getSubtarget().getRegisterInfo();
@@ -297,8 +298,9 @@ Register CDMRegisterInfo::huntRegister(MachineBasicBlock &MBB,
           .addCFIIndex(Index);
     };
 
-    if (DescribeSpill)
+    if (DescribeSpill) {
       EmitCFI(MI, MCCFIInstruction::createRememberState(nullptr));
+    }
 
     BuildMI(MBB, MI, MI->getDebugLoc(), InstrInfo->get(CDM::PUSH))
         .addReg(Reg, RegState::Kill);
@@ -326,8 +328,9 @@ Register CDMRegisterInfo::huntRegister(MachineBasicBlock &MBB,
     auto AfterMI = std::next(MI);
     BuildMI(MBB, AfterMI, MI->getDebugLoc(), InstrInfo->get(CDM::POP), Reg);
 
-    if (DescribeSpill)
+    if (DescribeSpill) {
       EmitCFI(AfterMI, MCCFIInstruction::createRestoreState(nullptr));
+    }
 
     return Reg;
   }

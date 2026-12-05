@@ -84,13 +84,16 @@ entry:
 ; ASM: stsp fp
 ; ASM-NEXT: .cfi_def_cfa sp, 4
 
+; CHECK: DW_TAG_subprogram
+; CHECK-NEXT: DW_AT_low_pc (0x[[#%x, VLA_BEGIN:]])
 ; CHECK: DW_AT_name ("dynamic_array")
 ; CHECK: 0x[[COUNT:[0-9a-f]+]]: DW_TAG_variable
 ; CHECK-NEXT: DW_AT_location (DW_OP_fbreg -2)
 ; CHECK-NEXT: DW_AT_name ("__vla_size")
 ; CHECK: DW_TAG_variable
-; CHECK: DW_OP_breg0 R0+0
-; CHECK: DW_AT_name ("buffer")
+; CHECK-NEXT: DW_AT_location ({{.*}}
+; CHECK-NEXT: [0x[[#%.8x, VLA_BEGIN + 18]], 0x[[#%.8x, VLA_BEGIN + 26]]): DW_OP_breg0 R0+0)
+; CHECK-NEXT: DW_AT_name ("buffer")
 
 ; Unlike the optnone functions above, keep debug values through register allocation.
 define i16 @optimized_vars(i16 %x) noinline nounwind !dbg !26 {
@@ -118,14 +121,17 @@ entry:
 ; CHECK-NEXT: DW_AT_high_pc (0x[[#%x, OPT_END:]])
 ; CHECK: DW_AT_name ("optimized_vars")
 ; CHECK: DW_TAG_variable
-; CHECK: [0x[[#%.8x, OPT_BEGIN + 8]], 0x[[#%.8x, OPT_BEGIN + 20]]): DW_OP_reg4 R4
-; CHECK: DW_AT_name ("before")
+; CHECK-NEXT: DW_AT_location ({{.*}}
+; CHECK-NEXT: [0x[[#%.8x, OPT_BEGIN + 8]], 0x[[#%.8x, OPT_BEGIN + 20]]): DW_OP_reg4 R4)
+; CHECK-NEXT: DW_AT_name ("before")
 ; CHECK: DW_TAG_variable
-; CHECK: [0x[[#%.8x, OPT_BEGIN + 14]], 0x[[#%.8x, OPT_BEGIN + 16]]): DW_OP_reg0 R0
-; CHECK: DW_AT_name ("result")
+; CHECK-NEXT: DW_AT_location ({{.*}}
+; CHECK-NEXT: [0x[[#%.8x, OPT_BEGIN + 14]], 0x[[#%.8x, OPT_BEGIN + 16]]): DW_OP_reg0 R0)
+; CHECK-NEXT: DW_AT_name ("result")
 ; CHECK: DW_TAG_variable
-; CHECK: [0x[[#%.8x, OPT_BEGIN + 16]], 0x[[#%.8x, OPT_END]]): DW_OP_reg0 R0
-; CHECK: DW_AT_name ("after")
+; CHECK-NEXT: DW_AT_location ({{.*}}
+; CHECK-NEXT: [0x[[#%.8x, OPT_BEGIN + 16]], 0x[[#%.8x, OPT_END]]): DW_OP_reg0 R0)
+; CHECK-NEXT: DW_AT_name ("after")
 
 ; ASM-LABEL: hunt_register:
 ; ASM: push fp

@@ -81,11 +81,13 @@ public:
 } // namespace
 
 void CDMAsmPrinter::emitFunctionBodyStart() {
-  if (!MF->getInfo<CDMMachineFunctionInfo>()->isInterruptHandler())
+  if (!MF->getInfo<CDMMachineFunctionInfo>()->isInterruptHandler()) {
     return;
+  }
 
-  if (!usesCFIWithoutEH() || getFunctionCFISectionType(*MF) == CFISection::None)
+  if (!usesCFIWithoutEH() || getFunctionCFISectionType(*MF) == CFISection::None) {
     return;
+  }
 
   OutStreamer->emitCFISignalFrame();
 }
@@ -168,8 +170,9 @@ void CDMAsmPrinter::emitInstruction(const MachineInstr *Instr) {
   }
 
   if (TM.getTargetTriple().getEnvironment() == Triple::Cocas) {
-    if (DILocation *DebugLoc = Instr->getDebugLoc().get())
+    if (DILocation *DebugLoc = Instr->getDebugLoc().get()) {
       emitDebugLoc(*DebugLoc);
+    }
   }
 
   CDMMCInstLower MCInstLower(OutContext, *this);
@@ -195,8 +198,9 @@ void CDMAsmPrinter::emitInstruction(const MachineInstr *Instr) {
 }
 
 void CDMAsmPrinter::emitStartOfAsmFile(Module &Module) {
-  if (TM.getTargetTriple().getEnvironment() != Triple::Cocas)
+  if (TM.getTargetTriple().getEnvironment() != Triple::Cocas) {
     return;
+  }
 
   collectAndEmitSourceFiles(Module);
 
